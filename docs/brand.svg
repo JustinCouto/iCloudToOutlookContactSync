@@ -1,0 +1,45 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 480 132" width="480" height="132" role="img" aria-label="iCloud contacts flow one way to Outlook.com">
+  <defs>
+    <linearGradient id="cloud" gradientUnits="userSpaceOnUse" x1="80" y1="22" x2="80" y2="116">
+      <stop offset="0" stop-color="#7AD3FF"/>
+      <stop offset="0.55" stop-color="#3BA9FF"/>
+      <stop offset="1" stop-color="#1A7DF2"/>
+    </linearGradient>
+    <linearGradient id="arc" gradientUnits="userSpaceOnUse" x1="170" y1="60" x2="316" y2="60">
+      <stop offset="0" stop-color="#3BA9FF"/>
+      <stop offset="1" stop-color="#0F6CBD"/>
+    </linearGradient>
+    <linearGradient id="flap" gradientUnits="userSpaceOnUse" x1="410" y1="26" x2="410" y2="80">
+      <stop offset="0" stop-color="#5FD4FF"/>
+      <stop offset="1" stop-color="#28A8EA"/>
+    </linearGradient>
+    <linearGradient id="body" gradientUnits="userSpaceOnUse" x1="410" y1="56" x2="410" y2="112">
+      <stop offset="0" stop-color="#1490DF"/>
+      <stop offset="1" stop-color="#0A63B8"/>
+    </linearGradient>
+    <linearGradient id="tile" gradientUnits="userSpaceOnUse" x1="330" y1="44" x2="392" y2="108">
+      <stop offset="0" stop-color="#1B74D4"/>
+      <stop offset="1" stop-color="#0A4A99"/>
+    </linearGradient>
+  </defs>
+
+  <!-- iCloud: a cloud -->
+  <g fill="url(#cloud)">
+    <circle cx="48" cy="84" r="30"/>
+    <circle cx="86" cy="62" r="38"/>
+    <circle cx="120" cy="82" r="28"/>
+    <rect x="18" y="84" width="130" height="30" rx="15"/>
+  </g>
+
+  <!-- one way: an arced arrow -->
+  <path d="M172 64 Q 240 4 303 52" fill="none" stroke="url(#arc)" stroke-width="6" stroke-linecap="round"/>
+  <path d="M318 64 L296.5 61.5 L309.5 44.5 Z" fill="#0F6CBD" stroke="#0F6CBD" stroke-width="3" stroke-linejoin="round"/>
+
+  <!-- Outlook.com: an envelope with an O tile -->
+  <rect x="352" y="26" width="112" height="86" rx="11" fill="url(#body)"/>
+  <path d="M352 37 a11 11 0 0 1 11 -11 h90 a11 11 0 0 1 11 11 v7 l-56 37 l-56 -37 Z" fill="url(#flap)"/>
+  <path d="M352 112 v-11 l56 -22 l56 22 v0 a11 11 0 0 1 -11 11 h-90 a11 11 0 0 1 -11 -11 Z" fill="#0F78D4" opacity="0.55"/>
+  <rect x="326" y="48" width="64" height="64" rx="10" fill="#083A7A" opacity="0.18" transform="translate(2 3)"/>
+  <rect x="326" y="48" width="64" height="64" rx="10" fill="url(#tile)"/>
+  <ellipse cx="358" cy="80" rx="14.5" ry="16.5" fill="none" stroke="#FFFFFF" stroke-width="7.5"/>
+</svg>

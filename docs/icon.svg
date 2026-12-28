@@ -1,0 +1,28 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1024 1024" width="1024" height="1024">
+  <defs>
+    <linearGradient id="bg" gradientUnits="userSpaceOnUse" x1="0" y1="100" x2="0" y2="924">
+      <stop offset="0" stop-color="#FFFFFF"/>
+      <stop offset="1" stop-color="#E3F1FF"/>
+    </linearGradient>
+    <linearGradient id="cloud" gradientUnits="userSpaceOnUse" x1="0" y1="200" x2="0" y2="560">
+      <stop offset="0" stop-color="#7AD3FF"/>
+      <stop offset="0.55" stop-color="#3BA9FF"/>
+      <stop offset="1" stop-color="#1A7DF2"/>
+    </linearGradient>
+    <linearGradient id="tile" gradientUnits="userSpaceOnUse" x1="520" y1="520" x2="840" y2="840">
+      <stop offset="0" stop-color="#1B74D4"/>
+      <stop offset="1" stop-color="#0A4A99"/>
+    </linearGradient>
+  </defs>
+  <rect x="100" y="100" width="824" height="824" rx="185" fill="url(#bg)" stroke="#C9DDF2" stroke-width="6"/>
+  <g fill="url(#cloud)">
+    <circle cx="290" cy="420" r="105"/>
+    <circle cx="420" cy="345" r="135"/>
+    <circle cx="545" cy="415" r="100"/>
+    <rect x="185" y="420" width="460" height="105" rx="52"/>
+  </g>
+  <path d="M300 600 Q 320 760 480 760" fill="none" stroke="#0F6CBD" stroke-width="34" stroke-linecap="round"/>
+  <path d="M545 760 L470 712 L470 808 Z" fill="#0F6CBD" stroke="#0F6CBD" stroke-width="14" stroke-linejoin="round"/>
+  <rect x="580" y="600" width="250" height="250" rx="46" fill="url(#tile)"/>
+  <ellipse cx="705" cy="725" rx="58" ry="66" fill="none" stroke="#FFFFFF" stroke-width="32"/>
+</svg>

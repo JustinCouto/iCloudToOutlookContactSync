@@ -1,0 +1,32 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE plist PUBLIC "-//Apple//DTD PLIST 1.0//EN" "http://www.apple.com/DTDs/PropertyList-1.0.dtd">
+<plist version="1.0">
+<dict>
+    <key>CFBundleIdentifier</key>
+    <string>app.iCloudToOutlookContactSync</string>
+    <key>CFBundleName</key>
+    <string>iCloudToOutlookContactSync</string>
+    <key>CFBundleDisplayName</key>
+    <string>iCloudToOutlookContactSync</string>
+    <key>CFBundleIconFile</key>
+    <string>AppIcon</string>
+    <key>NSHighResolutionCapable</key>
+    <true/>
+    <key>NSPrincipalClass</key>
+    <string>NSApplication</string>
+    <key>CFBundleExecutable</key>
+    <string>iCloudToOutlookContactSync</string>
+    <key>CFBundlePackageType</key>
+    <string>APPL</string>
+    <key>CFBundleShortVersionString</key>
+    <string>1.1.0</string>
+    <key>CFBundleVersion</key>
+    <string>2</string>
+    <key>LSMinimumSystemVersion</key>
+    <string>13.0</string>
+    <key>LSUIElement</key>
+    <true/>
+    <key>NSContactsUsageDescription</key>
+    <string>iCloudToOutlookContactSync reads the name, email addresses and photo of your iCloud contacts and copies them to the Outlook.com account you choose. Nothing leaves your Mac except through your own iCloud and Outlook accounts.</string>
+</dict>
+</plist>

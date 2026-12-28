@@ -1,0 +1,348 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>iCloud to Outlook.com Personal Email Contact Sync</title>
+<meta name="description" content="A free Mac app that copies your iCloud contacts to your Outlook.com account once a day, so they are there when you write email in Outlook.">
+<meta name="color-scheme" content="light">
+<link rel="icon" type="image/png" href="icon.png">
+<meta property="og:title" content="iCloud to Outlook.com Personal Email Contact Sync">
+<meta property="og:description" content="Manage your contacts in iCloud. Have them ready in Outlook. A free one-way sync for the Mac.">
+<meta property="og:image" content="https://justincouto.github.io/iCloudToOutlookContactSync/icon.png">
+<style>
+  :root {
+    --icloud: #3BA9FF;
+    --icloud-light: #7AD3FF;
+    --outlook: #0F6CBD;
+    --outlook-deep: #0A4A99;
+    --ink: #0D2645;
+    --body: #3D4F66;
+    --line: #D1E0F2;
+    --wash: #F2F9FF;
+    --warn: #B85C00;
+    --warn-wash: #FDF4EA;
+    --radius: 14px;
+  }
+  * { box-sizing: border-box; }
+  html { scroll-behavior: smooth; }
+  body {
+    margin: 0;
+    font-family: -apple-system, BlinkMacSystemFont, "SF Pro Text", "Segoe UI", "Segoe UI Variable", Roboto, Helvetica, Arial, sans-serif;
+    font-size: 17px;
+    line-height: 1.6;
+    color: var(--body);
+    background: #fff;
+    -webkit-font-smoothing: antialiased;
+  }
+  h1, h2, h3 { color: var(--ink); line-height: 1.2; margin: 0; letter-spacing: -0.015em; }
+  h1 { font-size: clamp(30px, 5.2vw, 46px); font-weight: 800; }
+  h2 { font-size: clamp(24px, 3.4vw, 32px); font-weight: 750; }
+  h3 { font-size: 18px; font-weight: 650; letter-spacing: 0; }
+  p { margin: 0; }
+  a { color: var(--outlook); }
+  .wrap { max-width: 980px; margin: 0 auto; padding: 0 24px; }
+  section { padding: 68px 0; }
+  .eyebrow {
+    font-size: 13px; font-weight: 700; letter-spacing: 0.09em; text-transform: uppercase;
+    color: var(--outlook); margin-bottom: 10px;
+  }
+  .lede { font-size: clamp(18px, 2.2vw, 21px); max-width: 720px; }
+
+  /* Hero */
+  .hero {
+    text-align: center;
+    padding: 64px 0 72px;
+    background:
+      radial-gradient(900px 380px at 50% -80px, rgba(122, 211, 255, 0.35), transparent 70%),
+      linear-gradient(#fff, var(--wash));
+    border-bottom: 1px solid var(--line);
+  }
+  .hero img.mark { width: min(440px, 82vw); height: auto; display: block; margin: 0 auto 26px; }
+  .hero .lede { margin: 20px auto 0; }
+  .cta { margin-top: 34px; display: flex; flex-direction: column; align-items: center; gap: 12px; }
+  .button {
+    display: inline-flex; align-items: center; gap: 10px;
+    font-size: 18px; font-weight: 700; color: #fff; text-decoration: none;
+    padding: 15px 30px; border-radius: 12px;
+    background: linear-gradient(90deg, var(--icloud), var(--outlook));
+    box-shadow: 0 8px 22px rgba(15, 108, 189, 0.28);
+    transition: transform 0.12s ease, box-shadow 0.12s ease;
+  }
+  .button:hover { transform: translateY(-1px); box-shadow: 0 11px 26px rgba(15, 108, 189, 0.34); }
+  .button:focus-visible, a:focus-visible, button:focus-visible, summary:focus-visible {
+    outline: 3px solid var(--icloud); outline-offset: 3px; border-radius: 6px;
+  }
+  .button svg { width: 20px; height: 20px; }
+  .fine { font-size: 14px; color: var(--body); }
+
+  /* Why */
+  .two { display: grid; grid-template-columns: 1.05fr 0.95fr; gap: 48px; align-items: center; }
+  .two p + p { margin-top: 14px; }
+  .shot {
+    width: 100%; height: auto; display: block; border-radius: var(--radius);
+    border: 1px solid var(--line);
+    box-shadow: 0 22px 50px rgba(13, 38, 69, 0.16);
+  }
+
+  /* Steps */
+  .band { background: var(--wash); border-top: 1px solid var(--line); border-bottom: 1px solid var(--line); }
+  .steps { list-style: none; margin: 34px 0 0; padding: 0; display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 18px; counter-reset: step; }
+  .steps li {
+    counter-increment: step;
+    background: #fff; border: 1px solid var(--line); border-radius: var(--radius);
+    padding: 22px 22px 22px 74px; position: relative;
+  }
+  .steps li::before {
+    content: counter(step);
+    position: absolute; left: 20px; top: 20px;
+    width: 38px; height: 38px; border-radius: 50%;
+    display: grid; place-items: center;
+    font-weight: 800; color: #fff; font-size: 17px;
+    background: linear-gradient(135deg, var(--icloud), var(--outlook));
+  }
+  .steps h3 { margin-bottom: 6px; }
+  .steps p { font-size: 15.5px; }
+  .path { font-weight: 600; color: var(--ink); white-space: nowrap; }
+
+  /* Install */
+  .install { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 22px; margin-top: 34px; }
+  .card { min-width: 0; border: 1px solid var(--line); border-radius: var(--radius); padding: 26px; background: #fff; }
+  .card h3 { margin-bottom: 4px; }
+  .card .tag { font-size: 13px; font-weight: 700; color: var(--outlook); text-transform: uppercase; letter-spacing: 0.07em; margin-bottom: 8px; }
+  .card ol { margin: 14px 0 0; padding-left: 22px; font-size: 15.5px; }
+  .card ol li { margin-bottom: 9px; }
+  .card ol li::marker { font-weight: 700; color: var(--outlook); }
+  .note {
+    margin-top: 16px; font-size: 14.5px; color: var(--ink);
+    background: var(--warn-wash); border: 1px solid #F1D9BC; border-radius: 10px; padding: 12px 14px;
+  }
+  .code {
+    margin-top: 14px; display: flex; align-items: stretch; gap: 0;
+    border: 1px solid var(--line); border-radius: 10px; overflow: hidden; background: #0D2645;
+  }
+  .code code {
+    flex: 1; min-width: 0; padding: 13px 14px; color: #E6F3FF; overflow-x: auto; white-space: nowrap;
+    font-family: "SF Mono", ui-monospace, Menlo, Consolas, monospace; font-size: 13px;
+  }
+  .code button {
+    border: 0; padding: 0 16px; font: inherit; font-size: 14px; font-weight: 700; cursor: pointer;
+    color: #fff; background: var(--outlook);
+  }
+  .code button:hover { background: var(--outlook-deep); }
+
+  /* Facts */
+  .facts { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 22px; margin-top: 34px; }
+  .facts ul { margin: 12px 0 0; padding: 0; list-style: none; font-size: 15.5px; }
+  .facts li { padding-left: 28px; position: relative; margin-bottom: 9px; }
+  .facts li::before { position: absolute; left: 0; top: 0; font-weight: 800; }
+  .yes li::before { content: "\2713"; color: #128743; }
+  .know li::before { content: "!"; color: var(--warn); left: 6px; }
+
+  /* FAQ */
+  details { border-bottom: 1px solid var(--line); padding: 16px 0; }
+  details:first-of-type { border-top: 1px solid var(--line); margin-top: 30px; }
+  summary { cursor: pointer; font-weight: 650; color: var(--ink); font-size: 17px; padding-left: 4px; }
+  details { padding-left: 20px; padding-right: 8px; }
+  details p { margin-top: 10px; font-size: 15.5px; max-width: 780px; }
+
+  footer { padding: 40px 0 56px; font-size: 13.5px; text-align: center; }
+  footer p + p { margin-top: 8px; }
+
+  @media (max-width: 800px) {
+    section { padding: 48px 0; }
+    .two, .steps, .install, .facts { grid-template-columns: minmax(0, 1fr); }
+    .two { gap: 28px; }
+    .path { white-space: normal; }
+  }
+  @media (prefers-reduced-motion: reduce) {
+    html { scroll-behavior: auto; }
+    .button { transition: none; }
+  }
+</style>
+</head>
+<body>
+
+<header class="hero">
+  <div class="wrap">
+    <img class="mark" src="brand.svg" width="480" height="132" alt="An iCloud cloud with an arrow arcing to an Outlook envelope">
+    <h1>iCloud to Outlook.com Personal Email Contact Sync</h1>
+    <p class="lede">Manage your contacts in iCloud. Have them ready in Outlook. A free Mac app that copies your iCloud contacts to your Outlook.com account once a day, one way.</p>
+    <div class="cta">
+      <a class="button" href="https://github.com/JustinCouto/iCloudToOutlookContactSync/releases/latest/download/iCloudToOutlookContactSync.zip">
+        <svg viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M10 3v10m0 0l-4-4m4 4l4-4M4 16.5h12"/></svg>
+        Download the installer
+      </a>
+      <p class="fine">Free &middot; macOS 13 or newer &middot; Apple silicon and Intel &middot; <a href="#install">How to install</a></p>
+    </div>
+  </div>
+</header>
+
+<main>
+<section id="why">
+  <div class="wrap two">
+    <div>
+      <p class="eyebrow">Why this exists</p>
+      <h2>Outlook for email. iCloud for contacts.</h2>
+      <p style="margin-top:16px">You use Outlook on your Mac for email, with a personal Outlook.com account. But the people you know live in iCloud Contacts, where your iPhone, iPad and Mac all keep them up to date.</p>
+      <p>Outlook does not see your iCloud contacts unless you add your whole iCloud account to it. So when you start typing a name in a new message, nothing comes up.</p>
+      <p>This app fixes that. It copies the first name, last name, email addresses and photo of your iCloud contacts into your Outlook.com account, and keeps doing it once a day. You keep managing contacts in one place, and Outlook always has someone to send to.</p>
+    </div>
+    <img class="shot" src="setup.png" width="700" height="748" alt="The setup window: a short explanation, a link to the do-not-sync list, a choice of Outlook.com account and an Install and Sync Now button">
+  </div>
+</section>
+
+<section id="before" class="band">
+  <div class="wrap">
+    <p class="eyebrow">Before you install</p>
+    <h2>Four things to have in place</h2>
+    <p class="lede" style="margin-top:12px">The installer checks each of these and tells you plainly if one is missing.</p>
+    <ol class="steps">
+      <li>
+        <h3>Sync your Mac's contacts with iCloud</h3>
+        <p>Open <span class="path">System Settings &rsaquo; your name &rsaquo; iCloud</span> and turn on <strong>Contacts</strong>. Wait until your contacts show up in the Contacts app.</p>
+      </li>
+      <li>
+        <h3>Install the new Outlook for Mac</h3>
+        <p>Get <strong>Microsoft Outlook</strong> from the Mac App Store. It is free to use with an Outlook.com account.</p>
+      </li>
+      <li>
+        <h3>Set up your Outlook.com account in Outlook</h3>
+        <p>Open Outlook and sign in with the personal Outlook.com account you send email from. This is the account your contacts will go to.</p>
+      </li>
+      <li>
+        <h3>Connect that account to your Mac's contacts</h3>
+        <p>Open <span class="path">System Settings &rsaquo; Internet Accounts</span>, choose <strong>Add Account</strong>, then <strong>Microsoft Exchange</strong>, sign in with the same Outlook.com account, and turn on <strong>Contacts</strong>. This is how your Mac hands the contacts to Outlook.com.</p>
+      </li>
+    </ol>
+  </div>
+</section>
+
+<section id="install">
+  <div class="wrap">
+    <p class="eyebrow">Install</p>
+    <h2>Two ways to install. Pick one.</h2>
+    <p class="lede" style="margin-top:12px">Both end at the same setup window, where you choose your Outlook.com account and click <strong>Install and Sync Now</strong>.</p>
+    <div class="install">
+      <div class="card">
+        <p class="tag">Option 1</p>
+        <h3>Download and open</h3>
+        <ol>
+          <li><a href="https://github.com/JustinCouto/iCloudToOutlookContactSync/releases/latest/download/iCloudToOutlookContactSync.zip">Download the installer</a>. If your browser leaves you a zip file, double-click it.</li>
+          <li>Double-click <strong>iCloudToOutlookContactSync</strong> in your Downloads folder. macOS will say it could not verify the app. Click <strong>Done</strong>.</li>
+          <li>Open <span class="path">System Settings &rsaquo; Privacy &amp; Security</span>, scroll down to <strong>Security</strong>, and click <strong>Open Anyway</strong> next to iCloudToOutlookContactSync. Confirm with your password or Touch ID.</li>
+          <li>When macOS asks whether the app may access your contacts, click <strong>Allow</strong>.</li>
+        </ol>
+        <p class="note"><strong>Why the warning?</strong> Apple shows it for every app whose maker has not paid for an Apple developer membership. This app is free and <a href="https://github.com/JustinCouto/iCloudToOutlookContactSync">its code is public</a>.</p>
+      </div>
+      <div class="card">
+        <p class="tag">Option 2</p>
+        <h3>Paste one line in Terminal</h3>
+        <ol>
+          <li>Open <strong>Terminal</strong> (press Command-Space, type Terminal, press Return).</li>
+          <li>Copy this line, paste it into Terminal and press Return.</li>
+        </ol>
+        <div class="code">
+          <code id="oneline">curl -fsSL https://raw.githubusercontent.com/JustinCouto/iCloudToOutlookContactSync/main/install.sh | bash</code>
+          <button type="button" id="copy" aria-label="Copy the install line">Copy</button>
+        </div>
+        <ol start="3">
+          <li>The setup window opens. When macOS asks whether the app may access your contacts, click <strong>Allow</strong>.</li>
+        </ol>
+        <p class="fine" style="margin-top:14px">This way skips the macOS warning, because the app is not downloaded through a browser.</p>
+      </div>
+    </div>
+  </div>
+</section>
+
+<section id="what" class="band">
+  <div class="wrap">
+    <p class="eyebrow">What to expect</p>
+    <h2>Simple on purpose</h2>
+    <div class="facts">
+      <div class="card yes">
+        <h3>What it does</h3>
+        <ul>
+          <li>Copies first name, last name, up to three email addresses and the photo.</li>
+          <li>Copies only contacts that have an email address.</li>
+          <li>Skips anyone on your do-not-sync list of email addresses and domains.</li>
+          <li>Runs by itself once a day. Nothing to open, nothing to remember.</li>
+          <li>Removes a contact from Outlook when you delete it from iCloud.</li>
+          <li>Tells you if it has not been able to sync for seven days.</li>
+          <li>Works entirely on your Mac. No sign-up, no server, nothing sent to anyone but your own iCloud and Outlook.com accounts.</li>
+        </ul>
+      </div>
+      <div class="card know">
+        <h3>What to know first</h3>
+        <ul>
+          <li><strong>It is one way.</strong> iCloud is the original; Outlook is the copy. Never edit these contacts in Outlook: your changes will be overwritten.</li>
+          <li><strong>Matching Outlook contacts are replaced.</strong> If your Outlook.com account already has a contact with the same email address as an iCloud contact, it is replaced by the iCloud version. Phone numbers, addresses and notes on that Outlook contact are removed. The installer shows how many before you agree.</li>
+          <li><strong>Nothing in iCloud is ever changed.</strong></li>
+          <li>Each copied contact carries a web address starting with <code>contactsync://</code>. That is how the app recognises its own copies. Leave it there.</li>
+          <li>Use a personal Outlook.com account, not a work or school account.</li>
+        </ul>
+      </div>
+    </div>
+  </div>
+</section>
+
+<section id="faq">
+  <div class="wrap">
+    <p class="eyebrow">Questions</p>
+    <h2>Good to know</h2>
+    <details>
+      <summary>How do I change the account or the do-not-sync list later?</summary>
+      <p>Run the installer again. It opens the same window with your current settings. You can also open iCloudToOutlookContactSync from the Applications folder inside your home folder.</p>
+    </details>
+    <details>
+      <summary>How does the do-not-sync list work?</summary>
+      <p>In the setup window, click the link next to &ldquo;Exclude certain email addresses or domains from syncing&rdquo; and add one email address or domain at a time. A contact is left out when any of its email addresses is on the list or belongs to a domain on the list. Upper and lower case do not matter. If you add an entry later, matching contacts are removed from Outlook at the next sync.</p>
+    </details>
+    <details>
+      <summary>Can I use it on more than one Mac?</summary>
+      <p>Yes. Install it on each Mac that is signed in to the same iCloud and Outlook.com accounts. Make the do-not-sync list the same on every Mac, because each Mac keeps its own. On a Mac where you have just added the Outlook.com account, wait until its contacts have finished appearing in the Contacts app before you install.</p>
+    </details>
+    <details>
+      <summary>When does it sync?</summary>
+      <p>Once a day, a little after 9 in the morning, and after you log in if that day's sync has not happened yet. To sync right now, open the app and click Save and Sync Now.</p>
+    </details>
+    <details>
+      <summary>My contacts are in the Mac's Contacts app twice now. Is that right?</summary>
+      <p>The Contacts app shows your Outlook.com account next to iCloud, and normally merges the two cards for a person into one. Your iCloud contacts themselves are not duplicated or changed.</p>
+    </details>
+    <details>
+      <summary>How do I uninstall it?</summary>
+      <p>Open the app and click <strong>Uninstall from this Mac</strong> at the bottom of the window. The daily sync stops and the app is removed. Contacts already copied to Outlook stay there.</p>
+    </details>
+    <details>
+      <summary>Is it safe? Who made it?</summary>
+      <p>It is a small free project by Justin Couto, made for family and friends. All of its code is public on <a href="https://github.com/JustinCouto/iCloudToOutlookContactSync">GitHub</a>. It has no server and collects nothing. It is provided as is, without warranty.</p>
+    </details>
+  </div>
+</section>
+</main>
+
+<footer>
+  <div class="wrap">
+    <p><a href="https://github.com/JustinCouto/iCloudToOutlookContactSync">Source code on GitHub</a></p>
+    <p>An independent project, not affiliated with or endorsed by Apple or Microsoft. iCloud and Mac are trademarks of Apple Inc. Outlook and Outlook.com are trademarks of Microsoft Corporation.</p>
+  </div>
+</footer>
+
+<script>
+  document.getElementById("copy").addEventListener("click", function () {
+    var button = this;
+    var text = document.getElementById("oneline").textContent;
+    function done() { button.textContent = "Copied"; setTimeout(function () { button.textContent = "Copy"; }, 1800); }
+    if (navigator.clipboard) { navigator.clipboard.writeText(text).then(done); return; }
+    var range = document.createRange();
+    range.selectNodeContents(document.getElementById("oneline"));
+    var selection = window.getSelection();
+    selection.removeAllRanges();
+    selection.addRange(range);
+    document.execCommand("copy");
+    done();
+  });
+</script>
+</body>
+</html>
