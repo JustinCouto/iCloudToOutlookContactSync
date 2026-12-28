@@ -111,7 +111,9 @@ enum MacContacts {
                           exclusions: exclusions)
         }
         // A fixed order keeps matching stable from run to run and Mac to Mac.
-        result.sort { ($0.emails[0].lowercased(), $0.displayName) < ($1.emails[0].lowercased(), $1.displayName) }
+        result.sort {
+            ($0.emails[0].lowercased(), $0.displayName, $0.photoHash) < ($1.emails[0].lowercased(), $1.displayName, $1.photoHash)
+        }
         let blocked: [String] = all.compactMap { contact in
             let emails = contact.emailAddresses.map { $0.value as String }
             let hits = emails.filter(exclusions.isExcluded)
@@ -261,7 +263,18 @@ enum MacContacts {
     @discardableResult
     static func replace(_ change: SyncPlan.Update, in container: CNContainer, _ store: CNContactStore) throws -> Bool {
         try delete(change.remote, in: container, store)
-        return try create(change.contact, in: container, store)
+        do {
+            return try create(change.contact, in: container, store)
+        } catch {
+            // The old copy is already gone, so try once more before giving up.
+            usleep(500_000)
+            do {
+                return try create(change.contact, in: container, store)
+            } catch {
+                throw Failure("the old Outlook contact was removed but the new one could not be added "
+                    + "(\(describe(error))). The next sync will add it")
+            }
+        }
     }
 
     /// Deletes one card, after checking it really is in the Outlook account.

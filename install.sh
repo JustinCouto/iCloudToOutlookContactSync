@@ -49,7 +49,14 @@ main() {
   ditto "$new_app" "$app"
   xattr -dr com.apple.quarantine "$app" 2>/dev/null || true
 
-  echo "Opening the setup window. Choose your Outlook.com account there and click Install and Sync Now."
+  # On an update the daily job is switched back on straight away, so it keeps
+  # running even if the setup window is closed without clicking anything.
+  local plist="$HOME/Library/LaunchAgents/$label.plist"
+  if [ -f "$plist" ]; then
+    launchctl bootstrap "gui/$(id -u)" "$plist" 2>/dev/null || true
+  fi
+
+  echo "Opening the setup window. Choose your Outlook.com account there and click the blue button."
   open "$app"
 }
 

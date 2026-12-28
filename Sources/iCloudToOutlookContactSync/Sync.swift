@@ -27,6 +27,8 @@ struct SyncContext {
 
 struct SyncResult {
     let summary: String
+    /// Contacts that could not be copied this time (the rest were).
+    let failed: Int
     /// Contacts that were copied without their photo.
     let photoProblems: Int
 }
@@ -84,7 +86,9 @@ enum SyncEngine {
             attempt("Added", contact.displayName) { try MacContacts.create(contact, in: context.target, context.store) }
         }
         for change in plan.updates {
-            attempt("Updated", change.contact.displayName) {
+            let what = change.remote.marker == nil
+                ? "Replaced the existing Outlook contact \"\(change.remote.displayName)\" with" : "Updated"
+            attempt(what, change.contact.displayName) {
                 try MacContacts.replace(change, in: context.target, context.store)
             }
         }
@@ -94,15 +98,20 @@ enum SyncEngine {
                 return true
             }
         }
-        guard failures.isEmpty else {
-            failures.prefix(10).forEach { Log.write("Failed: \($0)") }
+        failures.prefix(20).forEach { Log.write("Failed: \($0)") }
+        // One contact that Outlook will not accept must not make every daily sync
+        // count as broken. A few failures are reported; many mean something is wrong.
+        if failures.count > max(2, context.source.count / 20) {
             throw Failure("\(total - failures.count) of \(total) contact changes were made, but \(failures.count) "
                 + "failed. First: \(failures[0])")
         }
         var summary = "\(plan.creates.count) added, \(plan.updates.count) updated, \(plan.deletes.count) removed, "
             + "\(plan.unchanged) unchanged"
         if photoProblems > 0 { summary += " (\(photoProblems) without their photo, to be tried again)" }
-        return SyncResult(summary: summary, photoProblems: photoProblems)
+        if !failures.isEmpty {
+            summary += ". \(failures.count) could not be copied: \(failures[0])"
+        }
+        return SyncResult(summary: summary, failed: failures.count, photoProblems: photoProblems)
     }
 
     /// Runs `body` while holding this Mac's sync lock. Returns nil if another sync holds it.

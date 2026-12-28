@@ -79,6 +79,20 @@ final class SourceContactTests: XCTestCase {
         XCTAssertNil(SourceContact(firstName: "A", lastName: "B", emails: ["  ", "not-an-email"], exclusions: exclusions))
     }
 
+    func testThingsThatOnlyLookLikeAnEmailAddressAreNotSynced() {
+        XCTAssertNil(SourceContact(firstName: "A", lastName: "B",
+                                   emails: ["@handle", "john@", "a b@c.com", "x@nodot"], exclusions: exclusions))
+        let c = SourceContact(firstName: "A", lastName: "B",
+                              emails: ["Ann <ann@work.com>", "mailto:ann@home.org."], exclusions: exclusions)
+        XCTAssertEqual(c?.emails, ["ann@work.com", "ann@home.org"])
+    }
+
+    func testDecoratedAddressesAreStillBlocked() {
+        XCTAssertNil(SourceContact(firstName: "A", lastName: "B",
+                                   emails: ["Ann <ann@Example-Family.com>"], exclusions: exclusions))
+        XCTAssertTrue(exclusions.isExcluded("ann@example-family.com."))
+    }
+
     func testKeepsAtMostThreeEmails() {
         let c = SourceContact(firstName: "A", lastName: "B",
                               emails: ["1@x.com", "2@x.com", "3@x.com", "4@x.com"], exclusions: exclusions)
@@ -169,6 +183,24 @@ final class SyncPlanTests: XCTestCase {
         let many = contact("M", ["1@x.com", "2@x.com", "3@x.com", "4@x.com"])
         let existing = RemoteContact(id: "manual", emails: ["1@x.com", "4@x.com"], marker: nil)
         XCTAssertEqual(try SyncPlan.make(source: [many], remote: [existing]).takeovers.count, 1)
+    }
+
+    func testTwinsThatDifferOnlyByPhotoStayStable() throws {
+        let plain = contact("Twin", ["twin@x.com"])
+        let pictured = contact("Twin", ["twin@x.com"], photo: Data([7]))
+        // The copy without a photo has the smaller nonce, in either order.
+        let remote = [managed("p", for: pictured, nonce: "9"), managed("n", for: plain, nonce: "1")]
+        for source in [[plain, pictured], [pictured, plain]] {
+            let plan = try SyncPlan.make(source: source, remote: remote)
+            XCTAssertTrue(plan.isEmpty)
+            XCTAssertEqual(plan.unchanged, 2)
+        }
+    }
+
+    func testOldCopyWithoutNonceIsKeptOverANewDuplicate() throws {
+        let a = contact("A", ["a@x.com"])
+        let plan = try SyncPlan.make(source: [a], remote: [managed("new", for: a, nonce: "00000001"), managed("old", for: a)])
+        XCTAssertEqual(plan.deletes.map(\.id), ["new"])
     }
 
     func testEveryMacKeepsTheSameDuplicate() throws {

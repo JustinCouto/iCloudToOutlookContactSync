@@ -36,13 +36,32 @@ enum Health {
     /// True when the last run ended in a failure that has not been cleared by a success.
     static var hasProblem: Bool { FileManager.default.fileExists(atPath: lastError.path) }
 
+    /// Present while a sync is running. If a run dies without saying why (a crash,
+    /// or the Mac shutting down), the next run finds it and records that as a problem.
+    private static let running = Config.supportDir.appendingPathComponent("running")
+    /// Written by the daily job each time it starts and is allowed to use Contacts.
+    /// The setup window waits for it, to know the job really runs.
+    static let agentAlive = Config.supportDir.appendingPathComponent("agent_alive")
+
+    static func agentIsAlive() { writeDate(agentAlive) }
+
+    static func runStarted() {
+        if FileManager.default.fileExists(atPath: running.path), !hasProblem {
+            try? "The previous sync stopped unexpectedly before it finished."
+                .write(to: lastError, atomically: true, encoding: .utf8)
+        }
+        writeDate(running)
+    }
+
     static func recordSuccess(_ summary: String) {
+        try? FileManager.default.removeItem(at: running)
         writeDate(lastSuccess)
         try? FileManager.default.removeItem(at: lastError)
         try? "OK: \(summary)".write(to: lastRun, atomically: true, encoding: .utf8)
     }
 
     static func recordFailure(_ message: String) {
+        try? FileManager.default.removeItem(at: running)
         try? message.write(to: lastError, atomically: true, encoding: .utf8)
         try? "FAILED: \(message)".write(to: lastRun, atomically: true, encoding: .utf8)
     }

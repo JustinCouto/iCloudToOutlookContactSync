@@ -77,9 +77,17 @@ func syncCommand(_ flags: Set<String>) -> Never {
     let dryRun = flags.contains("--dry-run")
     let scheduled = flags.contains("--scheduled")
 
+    if flags.contains("--photos") && !dryRun {
+        print("--photos only works together with --dry-run.")
+        exit(2)
+    }
     if dryRun {
         do {
             printDryRun(try SyncEngine.prepare(allowLargeDelete: true), photos: flags.contains("--photos"))
+            if case .failure(let stop) = Result(catching: { try SyncEngine.prepare(allowLargeDelete: false) }),
+               stop is SyncPlanError {
+                print("Note: the daily sync would stop instead of doing this. \(describe(stop))")
+            }
             exit(0)
         } catch {
             print("Dry run failed: \(describe(error))")
@@ -88,9 +96,19 @@ func syncCommand(_ flags: Set<String>) -> Never {
     }
 
     if scheduled {
+        // Without permission the job can do nothing; say so now rather than never.
+        let access = CNContactStore.authorizationStatus(for: .contacts)
+        if access == .denied || access == .restricted {
+            Health.recordFailure(MacContacts.noAccess)
+            Log.write("Sync failed: \(MacContacts.noAccess)")
+            Health.warnIfStale()
+            exit(1)
+        }
+        if access == .authorized { Health.agentIsAlive() }
         // The job starts every day and at every login; one good sync a day is enough.
         if let last = Health.lastSuccessDate, Date().timeIntervalSince(last) < 20 * 3600 { exit(0) }
         // If earlier runs have been failing for a week, say so even if this run hangs.
+        Health.runStarted()
         if Health.hasProblem { Health.warnIfStale() }
         // Give iCloud and the Outlook account time to bring this Mac up to date,
         // and keep several Macs from syncing at the same moment.
@@ -98,17 +116,30 @@ func syncCommand(_ flags: Set<String>) -> Never {
     }
 
     // Never hang for ever (for example on a permission question nobody answers).
+    let watchdog = Watchdog()
     DispatchQueue.global().asyncAfter(deadline: .now() + 30 * 60) {
-        let message = "The sync did not finish within 30 minutes and was stopped. If macOS is asking whether "
-            + "iCloudToOutlookContactSync may access your contacts, click Allow."
+        guard watchdog.armed else { return }
+        let message = "The sync did not finish within 30 minutes and was stopped. If macOS was asking whether "
+            + "iCloudToOutlookContactSync may access your contacts, click Allow next time. Otherwise open "
+            + "iCloudToOutlookContactSync and click Save and Sync Now."
         Health.recordFailure(message)
         Log.write("Sync failed: \(message)")
         exit(1)
     }
 
     do {
-        let result = try SyncEngine.withLock {
-            try SyncEngine.apply(try SyncEngine.prepare(allowLargeDelete: flags.contains("--allow-large-delete")))
+        let force = flags.contains("--allow-large-delete")
+        let result = try SyncEngine.withLock { () -> SyncResult in
+            let context = try SyncEngine.prepare(allowLargeDelete: force)
+            // An Outlook account that suddenly looks empty has usually just not
+            // finished loading on this Mac. Copying everything again would make duplicates.
+            let known = context.plan.unchanged + context.plan.updates.count + context.plan.deletes.count
+            if !force, Health.lastSuccessDate != nil, known == 0, context.plan.creates.count > 10 {
+                throw Failure("The Outlook account \"\(context.target.name)\" shows none of the contacts copied "
+                    + "earlier, so nothing was changed. It may still be loading on this Mac. If it really is empty, "
+                    + "open iCloudToOutlookContactSync and click Save and Sync Now.")
+            }
+            return try SyncEngine.apply(context)
         }
         guard let result else {
             Log.write("Another sync is already running on this Mac, so this one did nothing.")
@@ -121,8 +152,18 @@ func syncCommand(_ flags: Set<String>) -> Never {
         let message = describe(error)
         Health.recordFailure(message)
         Log.write("Sync failed: \(message)")
+        watchdog.armed = false   // the alert may stay on screen for hours
         Health.warnIfStale()
         exit(1)
+    }
+}
+
+final class Watchdog {
+    private let lock = NSLock()
+    private var value = true
+    var armed: Bool {
+        get { lock.lock(); defer { lock.unlock() }; return value }
+        set { lock.lock(); value = newValue; lock.unlock() }
     }
 }
 

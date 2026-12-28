@@ -60,7 +60,8 @@ public struct ExclusionList: Equatable {
     public var count: Int { emails.count + domains.count }
 
     public func isExcluded(_ email: String) -> Bool {
-        let address = email.trimmingCharacters(in: .whitespaces).lowercased()
+        // "Name <a@b.com>" and "a@b.com." must match the same entries as "a@b.com".
+        let address = (EmailAddress.normalize(email) ?? email.trimmingCharacters(in: .whitespaces)).lowercased()
         if emails.contains(address) { return true }
         guard let at = address.lastIndex(of: "@") else { return false }
         let domain = String(address[address.index(after: at)...])
@@ -68,5 +69,28 @@ public struct ExclusionList: Equatable {
             return true
         }
         return false
+    }
+}
+
+/// Cleans up what is stored in a contact's email field.
+public enum EmailAddress {
+    /// Returns the bare address, or nil when the text is not an email address.
+    /// "Name <a@b.com>" becomes "a@b.com"; a trailing dot is dropped. Things that
+    /// only look like an address ("@handle", "john@", "a b@c.com") are rejected,
+    /// so they are never sent to Outlook.
+    public static func normalize(_ raw: String) -> String? {
+        var text = raw.trimmingCharacters(in: .whitespacesAndNewlines)
+        if let open = text.lastIndex(of: "<"), let close = text.lastIndex(of: ">"), open < close {
+            text = String(text[text.index(after: open)..<close]).trimmingCharacters(in: .whitespaces)
+        }
+        if text.lowercased().hasPrefix("mailto:") { text.removeFirst(7) }
+        while text.hasSuffix(".") { text.removeLast() }
+        let parts = text.components(separatedBy: "@")
+        guard parts.count == 2, !parts[0].isEmpty else { return nil }
+        let forbidden = CharacterSet.whitespacesAndNewlines.union(CharacterSet(charactersIn: "<>,;:\"()[]"))
+        guard text.unicodeScalars.allSatisfy({ !forbidden.contains($0) }) else { return nil }
+        let labels = parts[1].components(separatedBy: ".")
+        guard labels.count >= 2, !labels.contains("") else { return nil }
+        return text
     }
 }

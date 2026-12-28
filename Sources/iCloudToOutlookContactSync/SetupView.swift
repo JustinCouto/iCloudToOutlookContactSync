@@ -11,7 +11,9 @@ enum Brand {
     static let wash = Color(red: 0.95, green: 0.975, blue: 1.0)           // #F2F9FF
     static let warning = Color(red: 0.72, green: 0.36, blue: 0.0)         // #B85C00
     static let good = Color(red: 0.07, green: 0.53, blue: 0.26)           // #128743
-    static let gradient = LinearGradient(colors: [iCloudBlue, outlookBlue], startPoint: .leading, endPoint: .trailing)
+    /// Dark enough at both ends for white text to be readable.
+    static let gradient = LinearGradient(colors: [Color(red: 0.10, green: 0.49, blue: 0.95), Color(red: 0.04, green: 0.29, blue: 0.60)],
+                                         startPoint: .leading, endPoint: .trailing)
 
     /// The cloud, arrow and envelope artwork shared with the web page.
     static let mark: NSImage? = {
@@ -43,9 +45,6 @@ struct LinkButtonStyle: ButtonStyle {
             .foregroundColor(Brand.outlookBlue)
             .underline()
             .opacity(configuration.isPressed ? 0.6 : 1)
-            .onHover { inside in
-                if inside { NSCursor.pointingHand.push() } else { NSCursor.pop() }
-            }
     }
 }
 
@@ -63,16 +62,31 @@ struct SetupView: View {
         VStack(spacing: 0) {
             header
             Rectangle().fill(Brand.line).frame(height: 1)
-            content
-                .padding(.horizontal, 36)
-                .padding(.top, 22)
-                .padding(.bottom, 20)
+            // On a small screen the middle part scrolls, so the button is always reachable.
+            ViewThatFits(in: .vertical) {
+                paddedContent
+                ScrollView { paddedContent }
+            }
+            .frame(maxHeight: Self.contentLimit)
             Rectangle().fill(Brand.line).frame(height: 1)
             footer
         }
         .frame(width: 700)
         .background(Color.white)
         .sheet(isPresented: $model.showingExclusions) { ExclusionSheet(model: model) }
+    }
+
+    /// The room left for the middle of the window on this Mac's screen.
+    static let contentLimit: CGFloat = {
+        let screen = NSScreen.main?.visibleFrame.height ?? 900
+        return max(180, screen - 28 - 400 - 70)
+    }()
+
+    private var paddedContent: some View {
+        content
+            .padding(.horizontal, 36)
+            .padding(.top, 20)
+            .padding(.bottom, 18)
     }
 
     private var header: some View {
@@ -82,9 +96,9 @@ struct SetupView: View {
                     .resizable()
                     .interpolation(.high)
                     .aspectRatio(contentMode: .fit)
-                    .frame(height: 88)
+                    .frame(height: 76)
                     .accessibilityLabel("iCloud to Outlook.com")
-                    .padding(.bottom, 14)
+                    .padding(.bottom, 12)
             }
             Text("iCloud to Outlook.com Personal Email Contact Sync")
                 .font(.system(size: 23, weight: .bold))
@@ -99,7 +113,7 @@ struct SetupView: View {
                 .fixedSize(horizontal: false, vertical: true)
                 .padding(.top, 12)
             // Two blank lines, then the do-not-sync sentence.
-            Spacer().frame(height: 30)
+            Spacer().frame(height: 36)
             HStack(alignment: .firstTextBaseline, spacing: 6) {
                 Text("Exclude certain email addresses or domains from syncing.")
                     .foregroundColor(Brand.ink)
@@ -115,8 +129,8 @@ struct SetupView: View {
             }
         }
         .padding(.horizontal, 36)
-        .padding(.top, 26)
-        .padding(.bottom, 20)
+        .padding(.top, 20)
+        .padding(.bottom, 18)
         .frame(maxWidth: .infinity)
         .background(LinearGradient(colors: [.white, Brand.wash], startPoint: .top, endPoint: .bottom))
     }
@@ -139,8 +153,8 @@ struct SetupView: View {
             case .done(let summary):
                 ResultCard(symbol: "checkmark.circle.fill", colour: Brand.good,
                            title: "Your contacts are in sync",
-                           text: summary + " This Mac will now sync them once a day, and you never need to open this "
-                               + "app again unless you want to change something.")
+                           text: summary + " This Mac will now sync them once a day. The app now lives in the "
+                               + "Applications folder inside your home folder, so you can delete the copy you downloaded.")
             default:
                 accountChooser
             }
@@ -161,15 +175,23 @@ struct SetupView: View {
         }
         .background(RoundedRectangle(cornerRadius: 10, style: .continuous).fill(Color.white))
         .overlay(RoundedRectangle(cornerRadius: 10, style: .continuous).stroke(Brand.line, lineWidth: 1))
-        Text("You can pick one account. Choose a personal Outlook.com account, not a work or school account.")
+        Text("You can pick one account. Choose a personal Outlook.com account, not a work or school account. "
+            + "Just added the account to this Mac? Wait until its contacts show up in the Contacts app.")
             .font(.system(size: 12))
             .foregroundColor(Brand.body)
+            .fixedSize(horizontal: false, vertical: true)
 
-        if case .failed(let message) = model.phase {
+        if let message = model.failure {
             ResultCard(symbol: "exclamationmark.triangle.fill", colour: Brand.warning,
                        title: "The sync did not finish", text: message)
+        }
+        if let account = model.selectedAccount, model.nameIsAmbiguous(account) {
+            Notice(text: "Two accounts on this Mac are called \u{201C}\(account.name)\u{201D}, so they cannot be told "
+                + "apart. Open System Settings > Internet Accounts, give one of them a different description, then "
+                + "come back here.", colour: Brand.warning)
         } else if let error = model.previewError {
             Notice(text: error, colour: Brand.warning)
+            Button("Check again") { model.refresh() }.buttonStyle(LinkButtonStyle()).font(.system(size: 12))
         } else if let preview = model.preview, let account = model.selectedAccount {
             PreviewCard(preview: preview, accountName: account.name)
         } else if model.selected != nil {
@@ -194,24 +216,20 @@ struct SetupView: View {
                 }
                 .frame(maxWidth: .infinity)
             case .done:
-                Text("To reconfigure the app, just run the installer again.")
-                    .font(.system(size: 12)).foregroundColor(Brand.body)
+                Text(Self.reconfigure).font(.system(size: 12)).foregroundColor(Brand.body)
                 Spacer()
                 Button("Change Settings") { model.backToChoosing() }.buttonStyle(LinkButtonStyle())
                     .font(.system(size: 13))
                 Button("Done") { NSApp.terminate(nil) }.buttonStyle(PrimaryButtonStyle())
             case .problems, .checking:
-                Text("Fix what is listed above, then check again.")
-                    .font(.system(size: 12)).foregroundColor(Brand.body)
-                    .opacity(model.phase == .problems ? 1 : 0)
+                Text(Self.reconfigure).font(.system(size: 12)).foregroundColor(Brand.body)
                 Spacer()
                 Button("Check Again") { model.refresh() }
                     .buttonStyle(PrimaryButtonStyle())
                     .disabled(model.phase == .checking)
             default:
                 VStack(alignment: .leading, spacing: 3) {
-                    Text("To reconfigure the app, just run the installer again.")
-                        .font(.system(size: 12)).foregroundColor(Brand.body)
+                    Text(Self.reconfigure).font(.system(size: 12)).foregroundColor(Brand.body)
                     if model.installed {
                         Button("Uninstall from this Mac") { confirmUninstall() }
                             .buttonStyle(LinkButtonStyle()).font(.system(size: 12))
@@ -220,7 +238,8 @@ struct SetupView: View {
                 Spacer()
                 Button(buttonTitle) { confirmAndInstall() }
                     .buttonStyle(PrimaryButtonStyle())
-                    .disabled(model.selected == nil || (model.preview == nil && !model.isFailed))
+                    .disabled(model.preview == nil || model.selectedAccount.map(model.nameIsAmbiguous) ?? true)
+                    .keyboardShortcut(.defaultAction)
             }
         }
         .padding(.horizontal, 36)
@@ -229,21 +248,19 @@ struct SetupView: View {
         .background(Brand.wash)
     }
 
-    private var buttonTitle: String {
-        if model.isFailed { return "Try Again" }
-        return model.installed ? "Save and Sync Now" : "Install and Sync Now"
-    }
+    static let reconfigure = "To reconfigure the app, you just run the installer again."
+
+    private var buttonTitle: String { model.installed ? "Save and Sync Now" : "Install and Sync Now" }
 
     private func confirmAndInstall() {
-        if let question = model.confirmation {
-            let alert = NSAlert()
-            alert.alertStyle = .warning
-            alert.messageText = "Replace contacts in Outlook with your iCloud contacts?"
-            alert.informativeText = question + "\n\nNothing in iCloud is changed."
-            alert.addButton(withTitle: "Sync")
-            alert.addButton(withTitle: "Cancel")
-            guard alert.runModal() == .alertFirstButtonReturn else { return }
-        }
+        guard let account = model.selectedAccount, let preview = model.preview else { return }
+        let alert = NSAlert()
+        alert.alertStyle = preview.replaces + preview.removes > 0 ? .warning : .informational
+        alert.messageText = "Sync your iCloud contacts to \u{201C}\(account.name)\u{201D}?"
+        alert.informativeText = model.confirmation
+        alert.addButton(withTitle: "Sync")
+        alert.addButton(withTitle: "Cancel")
+        guard alert.runModal() == .alertFirstButtonReturn else { return }
         model.installAndSync()
     }
 
@@ -255,12 +272,13 @@ struct SetupView: View {
         alert.addButton(withTitle: "Uninstall")
         alert.addButton(withTitle: "Cancel")
         guard alert.runModal() == .alertFirstButtonReturn else { return }
-        model.uninstall()
-        let done = NSAlert()
-        done.messageText = "iCloudToOutlookContactSync was uninstalled"
-        done.informativeText = "You can close this window."
-        done.runModal()
-        NSApp.terminate(nil)
+        model.uninstall {
+            let done = NSAlert()
+            done.messageText = "iCloudToOutlookContactSync was uninstalled"
+            done.informativeText = "The daily sync has stopped. This window will now close."
+            done.runModal()
+            exit(0)
+        }
     }
 }
 
@@ -387,7 +405,9 @@ struct ProblemCard: View {
                     .fixedSize(horizontal: false, vertical: true)
                 if let title = problem.actionTitle {
                     Button(title) {
-                        if let link = problem.actionURL, let url = URL(string: link) { NSWorkspace.shared.open(url) }
+                        // If this version of macOS does not know the exact page, open System Settings itself.
+                        if let link = problem.actionURL, let url = URL(string: link), NSWorkspace.shared.open(url) { return }
+                        NSWorkspace.shared.open(URL(fileURLWithPath: "/System/Applications/System Settings.app"))
                     }
                     .buttonStyle(LinkButtonStyle())
                     .font(.system(size: 12.5, weight: .medium))

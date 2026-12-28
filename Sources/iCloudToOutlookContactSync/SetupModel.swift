@@ -30,6 +30,8 @@ final class SetupModel: ObservableObject {
         var removes = 0
         var unchanged = 0
         var untouched = 0
+        /// Names of the Outlook contacts that would be replaced.
+        var replaceNames: [String] = []
     }
 
     enum Phase: Equatable {
@@ -38,7 +40,6 @@ final class SetupModel: ObservableObject {
         case choosing
         case working(String, Double?)
         case done(String)
-        case failed(String)
     }
 
     @Published var phase: Phase = .checking
@@ -47,6 +48,8 @@ final class SetupModel: ObservableObject {
     @Published var selected: String?
     @Published var preview: Preview?
     @Published var previewError: String?
+    /// Why the last attempt to sync did not finish, shown above the button until the next attempt.
+    @Published var failure: String?
     @Published var exclusions: [String] = []
     @Published var exclusionError: String?
     @Published var showingExclusions = false
@@ -71,7 +74,7 @@ final class SetupModel: ObservableObject {
     func refresh() {
         guard !isSample else { return }
         if case .working = phase { return }
-        phase = .checking
+        if phase != .choosing { phase = .checking }
         work.async { [self] in
             var found: [Problem] = []
             var list: [Account] = []
@@ -106,8 +109,8 @@ final class SetupModel: ObservableObject {
                 } catch {
                     found.append(Problem(
                         id: "icloud", title: "iCloud Contacts is not set up on this Mac",
-                        text: "Open System Settings, click your name, then iCloud, and turn on Contacts. Wait until "
-                            + "your contacts show up in the Contacts app. " + Self.detail(error, unless: MacContacts.noICloud),
+                        text: "Open System Settings, click your name, then iCloud, click See All if you do not see Contacts, and "
+                            + "turn on Contacts. Wait until your contacts show up in the Contacts app. " + Self.detail(error, unless: MacContacts.noICloud),
                         actionTitle: "Open iCloud Settings",
                         actionURL: "x-apple.systempreferences:com.apple.systempreferences.AppleIDSettings"))
                 }
@@ -117,6 +120,7 @@ final class SetupModel: ObservableObject {
                     }
                 } catch {
                     list = []
+                    Log.write("Could not list the Outlook accounts: \(describe(error))")
                 }
                 if list.isEmpty {
                     found.append(Problem(
@@ -182,7 +186,8 @@ final class SetupModel: ObservableObject {
                     toSync: context.source.count, leftOut: context.skipped,
                     adds: plan.creates.count, replaces: replaces, updates: plan.updates.count - replaces,
                     removes: plan.deletes.count, unchanged: plan.unchanged,
-                    untouched: context.remote.count - plan.updates.count - plan.deletes.count - plan.unchanged)
+                    untouched: context.remote.count - plan.updates.count - plan.deletes.count - plan.unchanged,
+                    replaceNames: plan.takeovers.map(\.remote.displayName).sorted())
             } catch {
                 failure = describe(error)
             }
@@ -236,37 +241,67 @@ final class SetupModel: ObservableObject {
 
     var selectedAccount: Account? { accounts.first { $0.id == selected } }
 
-    /// The question to ask before anything already in the Outlook account is replaced or removed.
-    var confirmation: String? {
-        guard let preview, let account = selectedAccount else { return nil }
-        var lines: [String] = []
+    /// True when another account in the list has the same name, so the two cannot be told apart.
+    func nameIsAmbiguous(_ account: Account) -> Bool {
+        accounts.filter { $0.name.caseInsensitiveCompare(account.name) == .orderedSame }.count > 1
+    }
+
+    /// What the person agrees to before the sync starts.
+    var confirmation: String {
+        guard let preview, let account = selectedAccount else { return "" }
+        var lines = ["\(Self.count(preview.toSync, "iCloud contact")) with an email address will be kept in "
+            + "\u{201C}\(account.name)\u{201D}, and this Mac will sync them once a day."]
         if preview.replaces > 0 {
-            lines.append("\(Self.count(preview.replaces, "contact")) already in \u{201C}\(account.name)\u{201D} "
-                + "\(preview.replaces == 1 ? "has" : "have") the same email address as an iCloud contact and will be "
-                + "replaced by the iCloud version. Only the name, email addresses and photo are kept. Anything else "
-                + "on \(preview.replaces == 1 ? "that Outlook contact" : "those Outlook contacts"), such as phone "
-                + "numbers, addresses and notes, will be removed from Outlook.")
+            let shown = preview.replaceNames.prefix(8).joined(separator: ", ")
+            let more = preview.replaceNames.count > 8 ? " and \(preview.replaceNames.count - 8) more" : ""
+            lines.append("\(Self.count(preview.replaces, "contact")) already in that account "
+                + "\(preview.replaces == 1 ? "matches" : "match") an iCloud contact by email address and will be "
+                + "replaced by the iCloud version: \(shown)\(more). The name, email addresses and photo come from "
+                + "iCloud. Everything else on \(preview.replaces == 1 ? "that Outlook contact" : "those Outlook contacts"), "
+                + "such as phone numbers, addresses and notes, will be removed from Outlook.")
         }
         if preview.removes > 0 {
             lines.append("\(Self.count(preview.removes, "contact")) that this app copied before will be removed from "
-                + "\u{201C}\(account.name)\u{201D}, because \(preview.removes == 1 ? "it is" : "they are") no longer "
-                + "in iCloud, no longer \(preview.removes == 1 ? "has" : "have") an email address, or "
+                + "that account, because \(preview.removes == 1 ? "it is" : "they are") no longer in iCloud, no "
+                + "longer \(preview.removes == 1 ? "has" : "have") an email address, or "
                 + "\(preview.removes == 1 ? "is" : "are") on your do-not-sync list.")
         }
-        return lines.isEmpty ? nil : lines.joined(separator: "\n\n")
+        if let old = Config.targetAccount(), let oldID = Config.targetAccountID(), oldID != account.id,
+           accounts.contains(where: { $0.id == oldID }) {
+            lines.append("Until now this Mac synced to \u{201C}\(old)\u{201D}. The contacts copied there stay there "
+                + "and will no longer be updated.")
+        }
+        lines.append("Nothing in iCloud is changed.")
+        return lines.joined(separator: "\n\n")
     }
 
     static func count(_ number: Int, _ noun: String) -> String {
         "\(number) \(noun)\(number == 1 ? "" : "s")"
     }
 
+    /// Thrown when the account changed between what the person agreed to and the sync itself.
+    private struct PlanChanged: Error {}
+
     func installAndSync() {
-        guard phase == .choosing || isFailed, let account = selectedAccount, !isSample else { return }
+        guard phase == .choosing, let account = selectedAccount, let agreed = preview, !isSample else { return }
+        failure = nil
         phase = .working("Getting ready\u{2026}", nil)
         work.async { [self] in
             var syncError: Error?
             var summary = ""
             do {
+                // Look at the account once more before anything is saved: the person
+                // agreed to a certain number of replaced and removed contacts, and
+                // must be asked again if that number has grown since.
+                let store = CNContactStore()
+                guard let target = try MacContacts.outlookAccounts(store).first(where: { $0.identifier == account.id }) else {
+                    throw Failure("The account \u{201C}\(account.name)\u{201D} is no longer on this Mac.")
+                }
+                let check = try SyncEngine.prepare(store: store, target: target, allowLargeDelete: true)
+                if check.plan.takeovers.count > agreed.replaces || check.plan.deletes.count > agreed.removes {
+                    throw PlanChanged()
+                }
+
                 try Config.saveTargetAccount(name: account.name, id: account.id)
                 Installer.stopSchedule()
                 if Installer.runningApp != nil { try Installer.installApp() }
@@ -274,14 +309,22 @@ final class SetupModel: ObservableObject {
                 do {
                     let outcome: SyncResult? = try SyncEngine.withLock {
                         let context = try SyncEngine.prepare(allowLargeDelete: true)
+                        if context.plan.takeovers.count > agreed.replaces || context.plan.deletes.count > agreed.removes {
+                            throw PlanChanged()
+                        }
                         let result = try SyncEngine.apply(context) { done, total in
                             self.report("Copying contacts to Outlook\u{2026} \(done) of \(total)",
                                         total == 0 ? nil : Double(done) / Double(total))
                         }
                         let plan = context.plan
-                        summary = "\(Self.count(context.source.count, "iCloud contact")) "
-                            + "\(context.source.count == 1 ? "is" : "are") now in \u{201C}\(account.name)\u{201D} "
+                        summary = "\(Self.count(context.source.count - result.failed, "iCloud contact")) "
+                            + "\(context.source.count - result.failed == 1 ? "is" : "are") now in "
+                            + "\u{201C}\(account.name)\u{201D} "
                             + "(\(plan.creates.count) added, \(plan.updates.count) updated, \(plan.deletes.count) removed)."
+                        if result.failed > 0 {
+                            summary += " \(Self.count(result.failed, "contact")) could not be copied and will be "
+                                + "tried again tomorrow."
+                        }
                         if result.photoProblems > 0 {
                             summary += " \(Self.count(result.photoProblems, "photo")) could not be saved and will be "
                                 + "tried again tomorrow."
@@ -295,8 +338,10 @@ final class SetupModel: ObservableObject {
                     Log.write("Sync finished: \(outcome.summary).")
                 } catch {
                     syncError = error
-                    Health.recordFailure(describe(error))
-                    Log.write("Sync failed: \(describe(error))")
+                    if !(error is PlanChanged) {
+                        Health.recordFailure(describe(error))
+                        Log.write("Sync failed: \(describe(error))")
+                    }
                 }
                 // Schedule the daily sync even if this first one had a problem, so it is tried again.
                 if Installer.runningApp != nil {
@@ -304,26 +349,31 @@ final class SetupModel: ObservableObject {
                     try Installer.startSchedule()
                 }
                 if let syncError { throw syncError }
-                finish(.done(summary))
+                finish(done: summary, failure: nil)
+            } catch is PlanChanged {
+                finish(done: nil, failure: "The contacts in \u{201C}\(account.name)\u{201D} changed while this window "
+                    + "was open, so nothing was synced. Check the numbers below and click the button again.")
             } catch {
-                finish(.failed(describe(error)))
+                finish(done: nil, failure: describe(error))
             }
         }
-    }
-
-    var isFailed: Bool {
-        if case .failed = phase { return true }
-        return false
     }
 
     private func report(_ text: String, _ fraction: Double?) {
         DispatchQueue.main.async { self.phase = .working(text, fraction) }
     }
 
-    private func finish(_ phase: Phase) {
-        DispatchQueue.main.async {
-            self.phase = phase
-            self.installed = Installer.isScheduled
+    private func finish(done summary: String?, failure message: String?) {
+        DispatchQueue.main.async { [self] in
+            installed = Installer.isScheduled
+            if let summary {
+                phase = .done(summary)
+            } else {
+                // Back to the choice, with the reason shown and fresh numbers.
+                failure = message
+                phase = .choosing
+                refresh()
+            }
         }
     }
 
@@ -332,9 +382,13 @@ final class SetupModel: ObservableObject {
         refresh()
     }
 
-    func uninstall() {
-        Installer.uninstall()
-        installed = false
+    /// Removes the app and its schedule, then calls `completion` on the main thread.
+    func uninstall(completion: @escaping () -> Void) {
+        phase = .working("Uninstalling\u{2026}", nil)
+        work.async {
+            Installer.uninstall()
+            DispatchQueue.main.async(execute: completion)
+        }
     }
 
     // MARK: Sample data for the picture on the web page

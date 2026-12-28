@@ -25,8 +25,7 @@ public struct SourceContact: Equatable {
         var seen = Set<String>()
         var kept: [String] = []
         for raw in emails {
-            let email = raw.trimmingCharacters(in: .whitespacesAndNewlines)
-            guard email.contains("@") else { continue }
+            guard let email = EmailAddress.normalize(raw) else { continue }
             if exclusions.isExcluded(email) { return nil }
             if seen.insert(email.lowercased()).inserted { kept.append(email) }
         }
@@ -127,7 +126,7 @@ public enum SyncPlanError: Error, Equatable, CustomStringConvertible {
         case .tooManyDeletes(let deletes, let managed):
             return "This run would remove \(deletes) of the \(managed) synced contacts from Outlook, "
                 + "so it stopped to be safe. If that is expected (for example you added a big domain to "
-                + "the do-not-sync list), open iCloudToOutlookContactSync and choose Sync Now, which shows what "
+                + "the do-not-sync list), open iCloudToOutlookContactSync and click Save and Sync Now, which shows what "
                 + "will be removed and asks first."
         }
     }
@@ -175,13 +174,18 @@ public struct SyncPlan {
             return x != y ? x < y : a < b
         }
 
-        // Pass 1: managed contacts that already hold exactly this data.
-        for (i, contact) in source.enumerated() {
-            if let hit = candidates(contact).filter({
-                !claimed.contains($0) && remote[$0].marker?.dataHash == contact.dataHash
-            }).min(by: preferred) {
-                match[i] = hit
-                claimed.insert(hit)
+        // Pass 1: managed contacts that already hold exactly this data: first those
+        // whose photo matches too (two iCloud contacts can share a name and address,
+        // and the photo tells their copies apart), then on the data alone.
+        for exactPhoto in [true, false] {
+            for (i, contact) in source.enumerated() where match[i] == nil {
+                if let hit = candidates(contact).filter({
+                    !claimed.contains($0) && remote[$0].marker?.dataHash == contact.dataHash
+                        && (!exactPhoto || remote[$0].marker?.photoHash == contact.photoHash)
+                }).min(by: preferred) {
+                    match[i] = hit
+                    claimed.insert(hit)
+                }
             }
         }
         // Pass 2: any other managed contact, then one the tool can take over.
