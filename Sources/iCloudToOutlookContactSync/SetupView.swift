@@ -175,8 +175,7 @@ struct SetupView: View {
         }
         .background(RoundedRectangle(cornerRadius: 10, style: .continuous).fill(Color.white))
         .overlay(RoundedRectangle(cornerRadius: 10, style: .continuous).stroke(Brand.line, lineWidth: 1))
-        Text("You can pick one account. It can be an Outlook.com or Microsoft 365 email account, or any other "
-            + "account set up in Outlook that this Mac connects to as Microsoft Exchange. "
+        Text("You can pick one account. It works only with Outlook.com and Microsoft 365 email accounts. "
             + "Just added the account to this Mac? Wait until its contacts show up in the Contacts app.")
             .font(.system(size: 12))
             .foregroundColor(Brand.body)

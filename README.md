@@ -6,7 +6,7 @@
 
 <p align="center">
   Manage your contacts in iCloud. Have them ready in Outlook.<br>
-  A free Mac app that copies your iCloud contacts to your Outlook account once a day, one way. Works with Outlook.com and Microsoft 365 email accounts.
+  A free Mac app that copies your iCloud contacts to your Outlook account once a day, one way. Works only with Outlook.com and Microsoft 365 email accounts.
 </p>
 
 <p align="center">
@@ -27,7 +27,7 @@ Everything happens on your Mac. There is no sign-up, no database and no server: 
 
 1. **Sync your Mac's contacts with iCloud.** System Settings > your name > iCloud, click See All if you do not see Contacts, and turn on Contacts.
 2. **Install the new Outlook for Mac** from the Mac App Store.
-3. **Set up your email account in Outlook.** It can be an Outlook.com or Microsoft 365 email account, or any other account that your Mac can connect to as Microsoft Exchange in step 4.
+3. **Set up your email account in Outlook.** It must be an Outlook.com or Microsoft 365 email account; the app only works with those.
 4. **Connect that account to your Mac's contacts.** System Settings > Internet Accounts > Add Account > Microsoft Exchange, sign in with the same Outlook account, and turn on **Contacts**.
 
 The installer checks for iCloud Contacts, Outlook and the connected account, and tells you what is missing.
