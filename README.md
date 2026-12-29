@@ -10,7 +10,7 @@
 </p>
 
 <p align="center">
-  <a href="https://github.com/JustinCouto/iCloudToOutlookContactSync/releases/latest/download/iCloudToOutlookContactSync.zip"><b>Download the installer</b></a>
+  <a href="https://justincouto.github.io/iCloudToOutlookContactSync/#install"><b>Install iCloud to Outlook Sync App</b></a>
   &nbsp;·&nbsp;
   <a href="https://justincouto.github.io/iCloudToOutlookContactSync/">How it works and how to install</a>
 </p>
@@ -34,19 +34,19 @@ The installer checks for iCloud Contacts, Outlook and the connected account, and
 
 ## Install
 
-**Download and open.** [Download the installer](https://github.com/JustinCouto/iCloudToOutlookContactSync/releases/latest/download/iCloudToOutlookContactSync.zip), unzip it if your browser did not, and double-click iCloudToOutlookContactSync. macOS will say it cannot verify the app, because the app is not signed with a paid Apple developer membership. Click **Done** (on older versions of macOS, **Cancel**; do not click Move to Trash). Then open System Settings > Privacy & Security, scroll to Security and click **Open Anyway**, and enter your Mac's administrator password if asked.
-
-**Or paste one line in Terminal**, which skips that warning:
+Open **Terminal** (press Command-Space, type Terminal, press Return), paste this line and press Return:
 
 ```
 curl -fsSL https://raw.githubusercontent.com/JustinCouto/iCloudToOutlookContactSync/main/install.sh | bash
 ```
 
-Either way a setup window opens. Click **Allow** when macOS asks about your contacts, choose the Outlook account, and click **Install and Sync Now**. The window shows what will be copied and asks before it starts. macOS then shows a "Background Items Added" notice: that is the daily sync being switched on.
+It fetches the app from this repository, puts it in the Applications folder inside your home folder, and opens it. It does not ask for your password.
+
+A setup window opens. Click **Allow** when macOS asks about your contacts, choose the Outlook account, and click **Install and Sync Now**. The window shows what will be copied and asks before it starts. macOS then shows a "Background Items Added" notice: that is the daily sync being switched on.
 
 <p align="center"><img src="docs/setup.png" width="560" alt="The setup window"></p>
 
-To change the account or the do-not-sync list later, run the installer again, or open iCloudToOutlookContactSync from the Applications folder inside your home folder.
+To change the account or the do-not-sync list later, open iCloudToOutlookContactSync from the Applications folder inside your home folder, or paste the install line into Terminal again.
 
 ## How it behaves
 

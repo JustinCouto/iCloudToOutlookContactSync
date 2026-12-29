@@ -110,7 +110,7 @@
   .path { font-weight: 600; color: var(--ink); white-space: nowrap; }
 
   /* Install */
-  .install { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 22px; margin-top: 34px; }
+  .install { display: grid; grid-template-columns: minmax(0, 1fr); max-width: 780px; margin: 34px 0 0; }
   .card { min-width: 0; border: 1px solid var(--line); border-radius: var(--radius); padding: 26px; background: #fff; }
   .card h3 { margin-bottom: 4px; }
   .card .tag { font-size: 13px; font-weight: 700; color: var(--outlook); text-transform: uppercase; letter-spacing: 0.07em; margin-bottom: 8px; }
@@ -173,11 +173,10 @@
     <h1>iCloud to Outlook Email Contact Sync</h1>
     <p class="lede">Manage your contacts in iCloud. Have them ready in Outlook. A free Mac app that copies your iCloud contacts to your Outlook account once a day, one way. Works only with Outlook.com and Microsoft 365 email accounts.</p>
     <div class="cta">
-      <a class="button" href="https://github.com/JustinCouto/iCloudToOutlookContactSync/releases/latest/download/iCloudToOutlookContactSync.zip">
-        <svg viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M10 3v10m0 0l-4-4m4 4l4-4M4 16.5h12"/></svg>
-        Download the installer
+      <a class="button" href="#install">
+        Install iCloud to Outlook Sync App
       </a>
-      <p class="fine">Free &middot; For Mac (macOS 13 or newer) &middot; Open this page on your Mac to install &middot; <a href="#install">How to install</a></p>
+      <p class="fine">Free &middot; For Mac (macOS 13 or newer) &middot; Open this page on your Mac to install</p>
     </div>
   </div>
 </header>
@@ -225,27 +224,13 @@
 <section id="install">
   <div class="wrap">
     <p class="eyebrow">Install</p>
-    <h2>Two ways to install. Pick one.</h2>
-    <p class="lede" style="margin-top:12px">Both end at the same setup window, where you choose your Outlook account and click <strong>Install and Sync Now</strong>.</p>
+    <h2>Install with one line</h2>
+    <p class="lede" style="margin-top:12px">Copy one line, paste it into Terminal, and the setup window opens. It takes about a minute.</p>
     <div class="install">
       <div class="card">
-        <p class="tag">Option 1</p>
-        <h3>Download and open</h3>
         <ol>
-          <li><a href="https://github.com/JustinCouto/iCloudToOutlookContactSync/releases/latest/download/iCloudToOutlookContactSync.zip">Download the installer</a>. If your browser leaves you a zip file, double-click it.</li>
-          <li>Double-click <strong>iCloudToOutlookContactSync</strong> in your Downloads folder. macOS will say it cannot verify the app. Click <strong>Done</strong> (on older versions of macOS, <strong>Cancel</strong>). Do not click Move to Trash.</li>
-          <li>Open <span class="path">System Settings &rsaquo; Privacy &amp; Security</span>, scroll down to <strong>Security</strong>, and click <strong>Open Anyway</strong> next to iCloudToOutlookContactSync. Click <strong>Open Anyway</strong> again if asked, then enter your Mac's administrator password or use Touch ID.</li>
-          <li>When macOS asks whether the app may access your contacts, click <strong>Allow</strong>.</li>
-        </ol>
-        <p class="fine" style="margin-top:12px">After you click Install and Sync Now, macOS shows a &ldquo;Background Items Added&rdquo; notice. That is the daily sync being switched on.</p>
-        <p class="note"><strong>Why the warning?</strong> Apple shows it for every app whose maker has not paid for an Apple developer membership. This app is free and <a href="https://github.com/JustinCouto/iCloudToOutlookContactSync">its code is public</a>.</p>
-      </div>
-      <div class="card">
-        <p class="tag">Option 2</p>
-        <h3>Paste one line in Terminal</h3>
-        <ol>
-          <li>Open <strong>Terminal</strong> (press Command-Space, type Terminal, press Return).</li>
-          <li>Copy this line, paste it into Terminal and press Return.</li>
+          <li>On your Mac, open <strong>Terminal</strong>: press Command-Space, type <strong>Terminal</strong>, and press Return.</li>
+          <li>Click <strong>Copy</strong> below, paste the line into Terminal (Command-V), and press Return.</li>
         </ol>
         <div class="code">
           <code id="oneline">curl -fsSL https://raw.githubusercontent.com/JustinCouto/iCloudToOutlookContactSync/main/install.sh | bash</code>
@@ -253,8 +238,10 @@
         </div>
         <ol start="3">
           <li>The setup window opens. When macOS asks whether the app may access your contacts, click <strong>Allow</strong>.</li>
+          <li>Choose your Outlook account and click <strong>Install and Sync Now</strong>. The window shows what will be copied and asks before it starts.</li>
         </ol>
-        <p class="fine" style="margin-top:14px">This way skips the macOS warning, because the app is not downloaded through a browser. After you click Install and Sync Now, macOS shows a &ldquo;Background Items Added&rdquo; notice. That is the daily sync being switched on.</p>
+        <p class="fine" style="margin-top:14px">macOS then shows a &ldquo;Background Items Added&rdquo; notice. That is the daily sync being switched on. You can close Terminal when the setup window says it is done.</p>
+        <p class="note"><strong>What does the line do?</strong> It fetches the app from this project's <a href="https://github.com/JustinCouto/iCloudToOutlookContactSync">public GitHub page</a>, puts it in the Applications folder inside your home folder, and opens it. It does not ask for your password.</p>
       </div>
     </div>
   </div>
@@ -296,7 +283,7 @@
     <h2>Good to know</h2>
     <details>
       <summary>How do I change the account or the do-not-sync list later?</summary>
-      <p>Run the installer again. It opens the same window with your current settings. You can also open iCloudToOutlookContactSync from the Applications folder inside your home folder.</p>
+      <p>Open iCloudToOutlookContactSync from the Applications folder inside your home folder, or paste the install line into Terminal again. Either way the same window opens with your current settings.</p>
     </details>
     <details>
       <summary>How does the do-not-sync list work?</summary>
