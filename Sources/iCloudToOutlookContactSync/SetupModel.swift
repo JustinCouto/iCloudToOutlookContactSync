@@ -126,7 +126,7 @@ final class SetupModel: ObservableObject {
                     found.append(Problem(
                         id: "outlook-account",
                         title: "You have no Outlook.com accounts set up to sync your iCloud Contacts to",
-                        text: "Add your personal Outlook.com account in two places. First in Outlook itself. Then in "
+                        text: "Add your Outlook.com account in two places. First in Outlook itself. Then in "
                             + "System Settings > Internet Accounts: choose Add Account, then Microsoft Exchange, sign "
                             + "in, and turn on Contacts for that account. That switch is what lets this Mac send "
                             + "contacts to Outlook.com.",
@@ -409,21 +409,21 @@ final class SetupModel: ObservableObject {
                         actionTitle: "Open iCloud Settings", actionURL: nil),
                 Problem(id: "outlook-account",
                         title: "You have no Outlook.com accounts set up to sync your iCloud Contacts to",
-                        text: "Add your personal Outlook.com account in two places. First in Outlook itself. Then in "
+                        text: "Add your Outlook.com account in two places. First in Outlook itself. Then in "
                             + "System Settings > Internet Accounts: choose Add Account, then Microsoft Exchange, sign "
                             + "in, and turn on Contacts for that account. That switch is what lets this Mac send "
                             + "contacts to Outlook.com.",
                         actionTitle: "Open Internet Accounts", actionURL: nil),
             ]
         case "done":
-            model.accounts = [Account(id: "1", name: "Outlook.com (Personal)", contacts: 212)]
+            model.accounts = [Account(id: "1", name: "Outlook.com", contacts: 212)]
             model.selected = "1"
-            model.phase = .done("212 iCloud contacts are now in \u{201C}Outlook.com (Personal)\u{201D} "
+            model.phase = .done("212 iCloud contacts are now in \u{201C}Outlook.com\u{201D} "
                 + "(209 added, 3 updated, 0 removed).")
         default:
             model.accounts = [
-                Account(id: "1", name: "Outlook.com (Personal)", contacts: 3),
-                Account(id: "2", name: "Family Outlook.com", contacts: 0),
+                Account(id: "1", name: "Outlook.com", contacts: 3),
+                Account(id: "2", name: "Family", contacts: 0),
             ]
             model.selected = "1"
             model.preview = Preview(toSync: 212, leftOut: 58, adds: 209, replaces: 3, updates: 0,

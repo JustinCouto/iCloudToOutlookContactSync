@@ -100,7 +100,7 @@ struct SetupView: View {
                     .accessibilityLabel("iCloud to Outlook.com")
                     .padding(.bottom, 12)
             }
-            Text("iCloud to Outlook.com Personal Email Contact Sync")
+            Text("iCloud to Outlook.com Email Contact Sync")
                 .font(.system(size: 23, weight: .bold))
                 .foregroundColor(Brand.ink)
                 .multilineTextAlignment(.center)
@@ -163,7 +163,7 @@ struct SetupView: View {
     }
 
     @ViewBuilder private var accountChooser: some View {
-        Text("What Outlook.com Personal Account would you like to sync your iCloud contacts to?")
+        Text("What Outlook.com account would you like to sync your iCloud contacts to?")
             .font(.system(size: 15, weight: .semibold))
             .foregroundColor(Brand.ink)
             .fixedSize(horizontal: false, vertical: true)
@@ -175,7 +175,7 @@ struct SetupView: View {
         }
         .background(RoundedRectangle(cornerRadius: 10, style: .continuous).fill(Color.white))
         .overlay(RoundedRectangle(cornerRadius: 10, style: .continuous).stroke(Brand.line, lineWidth: 1))
-        Text("You can pick one account. Choose a personal Outlook.com account, not a work or school account. "
+        Text("You can pick one account. "
             + "Just added the account to this Mac? Wait until its contacts show up in the Contacts app.")
             .font(.system(size: 12))
             .foregroundColor(Brand.body)

@@ -2,7 +2,7 @@
   <img src="docs/brand.svg" width="420" alt="An iCloud cloud with an arrow arcing to an Outlook envelope">
 </p>
 
-<h1 align="center">iCloud to Outlook.com Personal Email Contact Sync</h1>
+<h1 align="center">iCloud to Outlook.com Email Contact Sync</h1>
 
 <p align="center">
   Manage your contacts in iCloud. Have them ready in Outlook.<br>
@@ -19,7 +19,7 @@
 
 ## Why
 
-You use Outlook on your Mac for email with a personal Outlook.com account, but you manage all your personal contacts in iCloud. Outlook does not see iCloud contacts unless you add your whole iCloud account to it. This app copies the first name, last name, email addresses and photo of your iCloud contacts into your Outlook.com account, so they come up when you write an email.
+You use Outlook on your Mac for email with an Outlook.com account, but you manage all your contacts in iCloud. Outlook does not see iCloud contacts unless you add your whole iCloud account to it. This app copies the first name, last name, email addresses and photo of your iCloud contacts into your Outlook.com account, so they come up when you write an email.
 
 Everything happens on your Mac. There is no sign-up, no database and no server: the app copies contacts from the iCloud account to the Outlook.com account inside the Mac's own Contacts, and macOS sends them on to Microsoft.
 
@@ -27,7 +27,7 @@ Everything happens on your Mac. There is no sign-up, no database and no server: 
 
 1. **Sync your Mac's contacts with iCloud.** System Settings > your name > iCloud, click See All if you do not see Contacts, and turn on Contacts.
 2. **Install the new Outlook for Mac** from the Mac App Store.
-3. **Set up your personal Outlook.com account in Outlook.**
+3. **Set up your Outlook.com account in Outlook.**
 4. **Connect that account to your Mac's contacts.** System Settings > Internet Accounts > Add Account > Microsoft Exchange, sign in with the same Outlook.com account, and turn on **Contacts**.
 
 The installer checks for iCloud Contacts, Outlook and the connected account, and tells you what is missing.
