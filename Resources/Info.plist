@@ -27,6 +27,6 @@
     <key>LSUIElement</key>
     <true/>
     <key>NSContactsUsageDescription</key>
-    <string>iCloudToOutlookContactSync reads the name, email addresses and photo of your iCloud contacts and copies them to the Outlook.com account you choose. Nothing leaves your Mac except through your own iCloud and Outlook accounts.</string>
+    <string>iCloudToOutlookContactSync reads the name, email addresses and photo of your iCloud contacts and copies them to the Outlook account you choose. Nothing leaves your Mac except through your own iCloud and Outlook accounts.</string>
 </dict>
 </plist>

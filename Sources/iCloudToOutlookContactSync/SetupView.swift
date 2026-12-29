@@ -52,7 +52,7 @@ struct SetupView: View {
     @ObservedObject var model: SetupModel
 
     static let intro = "This app will sync the First Name, Last Name, Email Address, and Avatar of your iCloud Contacts "
-        + "to Outlook.com through your locally installed Outlook on your Mac. It is a one-way sync designed to make it "
+        + "to your Outlook.com or Microsoft 365 email account through your locally installed Outlook on your Mac. It is a one-way sync designed to make it "
         + "so your contacts are managed in your iCloud Contacts, but are available to send people email in Outlook for "
         + "the Contacts that have Email Addresses. Only contacts with email addresses are synced. You can also create "
         + "a list of domains or emails you do not want to sync as well. Everything in Outlook is overridden by iCloud "
@@ -163,7 +163,7 @@ struct SetupView: View {
     }
 
     @ViewBuilder private var accountChooser: some View {
-        Text("What Outlook.com account would you like to sync your iCloud contacts to?")
+        Text("What Outlook account would you like to sync your iCloud contacts to?")
             .font(.system(size: 15, weight: .semibold))
             .foregroundColor(Brand.ink)
             .fixedSize(horizontal: false, vertical: true)
@@ -175,7 +175,8 @@ struct SetupView: View {
         }
         .background(RoundedRectangle(cornerRadius: 10, style: .continuous).fill(Color.white))
         .overlay(RoundedRectangle(cornerRadius: 10, style: .continuous).stroke(Brand.line, lineWidth: 1))
-        Text("You can pick one account. "
+        Text("You can pick one account. It can be an Outlook.com or Microsoft 365 email account, or any other "
+            + "account set up in Outlook that this Mac connects to as Microsoft Exchange. "
             + "Just added the account to this Mac? Wait until its contacts show up in the Contacts app.")
             .font(.system(size: 12))
             .foregroundColor(Brand.body)

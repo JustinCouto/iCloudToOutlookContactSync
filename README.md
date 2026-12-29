@@ -6,7 +6,7 @@
 
 <p align="center">
   Manage your contacts in iCloud. Have them ready in Outlook.<br>
-  A free Mac app that copies your iCloud contacts to your Outlook.com account once a day, one way.
+  A free Mac app that copies your iCloud contacts to your Outlook account once a day, one way. Works with Outlook.com and Microsoft 365 email accounts.
 </p>
 
 <p align="center">
@@ -19,16 +19,16 @@
 
 ## Why
 
-You use Outlook on your Mac for email with an Outlook.com account, but you manage all your contacts in iCloud. Outlook does not see iCloud contacts unless you add your whole iCloud account to it. This app copies the first name, last name, email addresses and photo of your iCloud contacts into your Outlook.com account, so they come up when you write an email.
+You use Outlook on your Mac for email, but you manage all your contacts in iCloud. Outlook does not see iCloud contacts unless you add your whole iCloud account to it. This app copies the first name, last name, email addresses and photo of your iCloud contacts into your Outlook account, so they come up when you write an email.
 
-Everything happens on your Mac. There is no sign-up, no database and no server: the app copies contacts from the iCloud account to the Outlook.com account inside the Mac's own Contacts, and macOS sends them on to Microsoft.
+Everything happens on your Mac. There is no sign-up, no database and no server: the app copies contacts from the iCloud account to the Outlook account inside the Mac's own Contacts, and macOS sends them on to Microsoft.
 
 ## Before you install
 
 1. **Sync your Mac's contacts with iCloud.** System Settings > your name > iCloud, click See All if you do not see Contacts, and turn on Contacts.
 2. **Install the new Outlook for Mac** from the Mac App Store.
-3. **Set up your Outlook.com account in Outlook.**
-4. **Connect that account to your Mac's contacts.** System Settings > Internet Accounts > Add Account > Microsoft Exchange, sign in with the same Outlook.com account, and turn on **Contacts**.
+3. **Set up your email account in Outlook.** It can be an Outlook.com or Microsoft 365 email account, or any other account that your Mac can connect to as Microsoft Exchange in step 4.
+4. **Connect that account to your Mac's contacts.** System Settings > Internet Accounts > Add Account > Microsoft Exchange, sign in with the same Outlook account, and turn on **Contacts**.
 
 The installer checks for iCloud Contacts, Outlook and the connected account, and tells you what is missing.
 
@@ -42,7 +42,7 @@ The installer checks for iCloud Contacts, Outlook and the connected account, and
 curl -fsSL https://raw.githubusercontent.com/JustinCouto/iCloudToOutlookContactSync/main/install.sh | bash
 ```
 
-Either way a setup window opens. Click **Allow** when macOS asks about your contacts, choose the Outlook.com account, and click **Install and Sync Now**. The window shows what will be copied and asks before it starts. macOS then shows a "Background Items Added" notice: that is the daily sync being switched on.
+Either way a setup window opens. Click **Allow** when macOS asks about your contacts, choose the Outlook account, and click **Install and Sync Now**. The window shows what will be copied and asks before it starts. macOS then shows a "Background Items Added" notice: that is the daily sync being switched on.
 
 <p align="center"><img src="docs/setup.png" width="560" alt="The setup window"></p>
 
@@ -54,7 +54,7 @@ To change the account or the do-not-sync list later, run the installer again, or
 - Only contacts with an email address are copied. Outlook stores at most three email addresses per contact, so the first three are copied.
 - A contact with a first name only is stored with that name in Outlook's last-name field. It looks the same in Outlook.
 - A contact deleted from iCloud is removed from Outlook at the next sync.
-- **Matching Outlook contacts are replaced.** If the Outlook.com account already has a contact whose email addresses all belong to one iCloud contact, it is replaced by the iCloud version. Its phone numbers, addresses, notes and photo in Outlook are lost. The setup window shows how many before you agree.
+- **Matching Outlook contacts are replaced.** If the Outlook account already has a contact whose email addresses all belong to one iCloud contact, it is replaced by the iCloud version. Its phone numbers, addresses, notes and photo in Outlook are lost. The setup window shows how many before you agree.
 - A change in iCloud replaces the Outlook copy with a fresh one, so anything you add to a copied contact in Outlook is lost at that point. Do not edit copied contacts in Outlook.
 - Outlook contacts that match no iCloud contact are never changed or deleted.
 - The sync runs once a day a little after 9:00, and after login if that day's sync has not happened.
@@ -78,12 +78,12 @@ The list is a text file at `~/Library/Application Support/iCloudToOutlookContact
 
 ## More than one Mac
 
-You can install it on every Mac signed in to the same iCloud and Outlook.com accounts.
+You can install it on every Mac signed in to the same iCloud and Outlook accounts.
 
 - Each Mac keeps its own do-not-sync list. Make them the same, or the Macs will add and remove the same contacts in turn.
-- On a Mac where you have just added the Outlook.com account, wait until its contacts have finished appearing in the Contacts app before installing. Otherwise the app sees an empty account and copies everything again. The extra copies are removed at the following syncs.
+- On a Mac where you have just added the Outlook account, wait until its contacts have finished appearing in the Contacts app before installing. Otherwise the app sees an empty account and copies everything again. The extra copies are removed at the following syncs.
 - Keep every Mac on the same version of the app.
-- All the Macs must use the same iCloud account. Two different iCloud accounts syncing to one Outlook.com account would undo each other.
+- All the Macs must use the same iCloud account. Two different iCloud accounts syncing to one Outlook account would undo each other.
 
 ## Uninstall
 

@@ -56,7 +56,7 @@ main() {
     launchctl bootstrap "gui/$(id -u)" "$plist" 2>/dev/null || true
   fi
 
-  echo "Opening the setup window. Choose your Outlook.com account there and click the blue button."
+  echo "Opening the setup window. Choose your Outlook account there and click the blue button."
   open "$app"
 }
 

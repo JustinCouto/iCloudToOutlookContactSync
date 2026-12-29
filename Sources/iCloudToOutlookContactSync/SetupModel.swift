@@ -82,7 +82,7 @@ final class SetupModel: ObservableObject {
             if NSWorkspace.shared.urlForApplication(withBundleIdentifier: Config.outlookBundleID) == nil {
                 found.append(Problem(
                     id: "outlook-app", title: "Microsoft Outlook is not installed on this Mac",
-                    text: "Install Microsoft Outlook from the App Store, open it and sign in to your Outlook.com "
+                    text: "Install Microsoft Outlook from the App Store, open it and sign in to your email "
                         + "account. Then come back to this window.",
                     actionTitle: "Open the App Store",
                     actionURL: "macappstore://apps.apple.com/app/microsoft-outlook/id985367838"))
@@ -125,11 +125,11 @@ final class SetupModel: ObservableObject {
                 if list.isEmpty {
                     found.append(Problem(
                         id: "outlook-account",
-                        title: "You have no Outlook.com accounts set up to sync your iCloud Contacts to",
-                        text: "Add your Outlook.com account in two places. First in Outlook itself. Then in "
+                        title: "You have no Outlook accounts set up to sync your iCloud Contacts to",
+                        text: "Add your Outlook.com or Microsoft 365 email account in two places. First in Outlook itself. Then in "
                             + "System Settings > Internet Accounts: choose Add Account, then Microsoft Exchange, sign "
                             + "in, and turn on Contacts for that account. That switch is what lets this Mac send "
-                            + "contacts to Outlook.com.",
+                            + "contacts to Microsoft.",
                         actionTitle: "Open Internet Accounts",
                         actionURL: "x-apple.systempreferences:com.apple.Internet-Accounts-Settings.extension"))
                 }
@@ -408,11 +408,11 @@ final class SetupModel: ObservableObject {
                             + "your contacts show up in the Contacts app.",
                         actionTitle: "Open iCloud Settings", actionURL: nil),
                 Problem(id: "outlook-account",
-                        title: "You have no Outlook.com accounts set up to sync your iCloud Contacts to",
-                        text: "Add your Outlook.com account in two places. First in Outlook itself. Then in "
+                        title: "You have no Outlook accounts set up to sync your iCloud Contacts to",
+                        text: "Add your Outlook.com or Microsoft 365 email account in two places. First in Outlook itself. Then in "
                             + "System Settings > Internet Accounts: choose Add Account, then Microsoft Exchange, sign "
                             + "in, and turn on Contacts for that account. That switch is what lets this Mac send "
-                            + "contacts to Outlook.com.",
+                            + "contacts to Microsoft.",
                         actionTitle: "Open Internet Accounts", actionURL: nil),
             ]
         case "done":
