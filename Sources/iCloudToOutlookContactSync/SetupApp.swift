@@ -67,7 +67,7 @@ enum SetupApp {
         host.sizingOptions = [.preferredContentSize]
         let window = NSWindow(contentRect: NSRect(origin: .zero, size: host.view.fittingSize),
                               styleMask: [.titled, .closable, .miniaturizable], backing: .buffered, defer: false)
-        window.title = "iCloud to Outlook.com Email Contact Sync"
+        window.title = "iCloud to Outlook Email Contact Sync"
         window.appearance = NSAppearance(named: .aqua)   // one look, matching the web page
         window.isReleasedWhenClosed = false
         window.contentViewController = host

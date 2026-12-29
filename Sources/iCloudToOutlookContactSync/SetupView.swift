@@ -97,10 +97,10 @@ struct SetupView: View {
                     .interpolation(.high)
                     .aspectRatio(contentMode: .fit)
                     .frame(height: 76)
-                    .accessibilityLabel("iCloud to Outlook.com")
+                    .accessibilityLabel("iCloud to Outlook")
                     .padding(.bottom, 12)
             }
-            Text("iCloud to Outlook.com Email Contact Sync")
+            Text("iCloud to Outlook Email Contact Sync")
                 .font(.system(size: 23, weight: .bold))
                 .foregroundColor(Brand.ink)
                 .multilineTextAlignment(.center)

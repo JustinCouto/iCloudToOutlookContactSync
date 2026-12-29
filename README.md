@@ -2,7 +2,7 @@
   <img src="docs/brand.svg" width="420" alt="An iCloud cloud with an arrow arcing to an Outlook envelope">
 </p>
 
-<h1 align="center">iCloud to Outlook.com Email Contact Sync</h1>
+<h1 align="center">iCloud to Outlook Email Contact Sync</h1>
 
 <p align="center">
   Manage your contacts in iCloud. Have them ready in Outlook.<br>
